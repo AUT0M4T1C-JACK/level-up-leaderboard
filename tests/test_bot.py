@@ -100,12 +100,14 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
     async def test_ping_command_replies(self):
         command = self.bot.tree.get_command("ping")
         self.assertIsNotNone(command)
-        interaction = MagicMock()
+        interaction = MagicMock(client=self.bot, guild=self.guild)
         interaction.response.send_message = AsyncMock()
 
-        await command.callback(interaction)
+        with patch.object(self.bot, "update_leaderboard", new_callable=AsyncMock) as update:
+            await command.callback(interaction)
 
         interaction.response.send_message.assert_awaited_once_with("Pong!", ephemeral=True)
+        update.assert_awaited_once_with(self.guild)
 
     async def test_reacts_only_on_birthday(self):
         self.settings["reaction_emoji"] = "🆙"

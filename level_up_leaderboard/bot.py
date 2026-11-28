@@ -20,8 +20,10 @@ OWNER_USERNAME = "AUT0M4T1C_JACK"
 
 
 @app_commands.command(name="ping", description="Check whether the bot is online")
-async def ping(interaction: discord.Interaction) -> None:
+async def ping(interaction: discord.Interaction["LevelUpBot"]) -> None:
     await interaction.response.send_message("Pong!", ephemeral=True)
+    if interaction.guild is not None:
+        await interaction.client.update_leaderboard(interaction.guild)
 
 
 class LevelUpBot(discord.Client):
