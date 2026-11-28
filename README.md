@@ -6,18 +6,24 @@ Birthdays are "level ups": your level is your age, and the bot keeps everyone ra
 ## Features
 - `/birthday set day month year`: anyone can register or change their own birthday. Enter the month as a name (January) or number (1–12); month-name suggestions are available.
 - `/birthday remove [member]`: take yourself off the leaderboard; only `@AUT0M4T1C_JACK` can remove another member.
+- `/ping`: check whether the bot is online.
 - At midnight Atlanta time (`America/New_York`) on your birthday, the bot pings you with a **LEVEL UP!** message.
   If your birthday is Feb 29, it happens on Feb 28 in non-leap years.
 - On your birthday, the bot reacts to every message you send with the configured emoji (default 🎂).
-- The bot keeps one leaderboard message in a channel you choose and edits it whenever someone levels up or changes their birthday:
+- The bot keeps one leaderboard message in a channel you choose and edits it whenever someone levels up or changes their birthday. It uses clickable mentions without notifying members:
+
+  ````text
   ```
   LEVEL UP LEADERBOARD
   ====================
-
-  1. Sam              Lv 31 |###############################
-  2. Jack             Lv 29 |#############################
-  3. Mo               Lv  8 |########
   ```
+  `1.`@Sam
+  `Lv 31 |###############################`
+  `2.`@Jack
+  `Lv 29 |#############################`
+  `3.`@Mo
+  `Lv 8 |########`
+  ````
 
 ### Admin commands (need **Manage Server**)
 - `/levelup emoji <emoji>`: set the birthday reaction emoji. Use a standard emoji or a custom emoji from this server.

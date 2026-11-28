@@ -19,12 +19,18 @@ MONTHS = [
 OWNER_USERNAME = "AUT0M4T1C_JACK"
 
 
+@app_commands.command(name="ping", description="Check whether the bot is online")
+async def ping(interaction: discord.Interaction) -> None:
+    await interaction.response.send_message("Pong!", ephemeral=True)
+
+
 class LevelUpBot(discord.Client):
     def __init__(self, storage: Storage):
         # Default intents are enough: we never read message content or the member list.
         super().__init__(intents=discord.Intents.default())
         self.storage = storage
         self.tree = app_commands.CommandTree(self)
+        self.tree.add_command(ping)
         self.tree.add_command(BirthdayCommands())
         self.tree.add_command(SettingsCommands())
 
@@ -74,7 +80,10 @@ class LevelUpBot(discord.Client):
                 try:
                     await channel.send(
                         f"⬆️ **LEVEL UP!** ⬆️\n<@{user_id}> has reached **Level {level}**! "
-                        "+1 to all stats. GG! 🎉"
+                        "+1 to all stats. GG! 🎉",
+                        allowed_mentions=discord.AllowedMentions(
+                            users=True, roles=False, everyone=False, replied_user=False
+                        ),
                     )
                 except discord.HTTPException:
                     log.exception("Couldn't send level-up message in guild %s", guild.id)
@@ -107,6 +116,7 @@ class LevelUpBot(discord.Client):
                 birthday["name"] = member.name
             entries.append(
                 (
+                    int(user_id),
                     birthday["name"],
                     level_on(birthday["day"], birthday["month"], birthday["year"], today),
                     date(birthday["year"], birthday["month"], birthday["day"]),
@@ -117,7 +127,9 @@ class LevelUpBot(discord.Client):
         message_id = settings["leaderboard_message_id"]
         if message_id:
             try:
-                await channel.get_partial_message(message_id).edit(content=content)
+                await channel.get_partial_message(message_id).edit(
+                    content=content, allowed_mentions=discord.AllowedMentions.none()
+                )
                 self.storage.save()
                 return
             except discord.NotFound:
@@ -127,7 +139,7 @@ class LevelUpBot(discord.Client):
                 return
 
         try:
-            message = await channel.send(content)
+            message = await channel.send(content, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             log.exception("Couldn't post the leaderboard in guild %s", guild.id)
             return

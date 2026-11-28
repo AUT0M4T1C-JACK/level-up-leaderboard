@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 
 ATLANTA_TZ = ZoneInfo("America/New_York")
 
-NAME_WIDTH = 16
 # Discord messages are capped at 2000 characters; stay well under it.
 MAX_LEADERBOARD_CHARS = 1900
 
@@ -34,31 +33,25 @@ def level_on(day: int, month: int, year: int, today: date) -> int:
     return today.year - year - (today < birthday_in_year(month, day, today.year))
 
 
-def render_leaderboard(entries: list[tuple[str, int, date]]) -> str:
-    """Render ``(name, level, birthdate)`` entries as a ranked ASCII bar chart in a code block."""
+def render_leaderboard(entries: list[tuple[int, str, int, date]]) -> str:
+    """Render ``(user_id, name, level, birthdate)`` entries as a ranked bar chart."""
     title = "LEVEL UP LEADERBOARD"
     if not entries:
         return f"```\n{title}\n\nNo one has registered yet. Use /birthday set to join!\n```"
 
     # Highest level first; ties go to whoever levelled up earliest (the older birthday).
-    ranked = sorted(entries, key=lambda entry: (-entry[1], entry[2], entry[0].lower()))
-    max_level = max(ranked[0][1], 1)
-    rank_width = len(str(len(ranked)))
-    level_width = len(str(max_level))
-
-    lines = [title, "=" * len(title), ""]
-    used = sum(len(line) + 1 for line in lines)
-    for index, (name, level, _) in enumerate(ranked):
-        # Backticks would break out of the code block.
-        name = name.replace("`", "'")
-        short_name = name if len(name) <= NAME_WIDTH else name[: NAME_WIDTH - 1] + "~"
+    ranked = sorted(entries, key=lambda entry: (-entry[2], entry[3], entry[1].lower()))
+    lines = [f"```\n{title}\n{'=' * len(title)}\n```"]
+    used = len(lines[0])
+    for index, (user_id, _, level, _) in enumerate(ranked):
         bar = "#" * max(level, 0)
-        line = f"{index + 1:>{rank_width}}. {short_name:<{NAME_WIDTH}} Lv {level:>{level_width}} |{bar}"
-        # Always keep room for the "... and N more" line.
-        if used + len(line) + 1 > MAX_LEADERBOARD_CHARS - 30:
+        line = f"`{index + 1}.`<@{user_id}>\n`Lv {level} |{bar}`"
+        remaining = len(ranked) - index - 1
+        overflow_size = len(f"\n... and {remaining} more") if remaining else 0
+        if used + 1 + len(line) + overflow_size > MAX_LEADERBOARD_CHARS:
             lines.append(f"... and {len(ranked) - index} more")
             break
         lines.append(line)
-        used += len(line) + 1
+        used += 1 + len(line)
 
-    return "```\n" + "\n".join(lines) + "\n```"
+    return "\n".join(lines)

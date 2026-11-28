@@ -45,7 +45,11 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("<@10>", level_up)
         self.assertIn("Level 26", level_up)
         self.assertNotIn("<@20>", level_up)
-        self.assertIn("Birthday", leaderboard)
+        self.assertIn("<@10>", leaderboard)
+        self.assertEqual(
+            self.channel.send.call_args_list[0].kwargs["allowed_mentions"].to_dict(), {"parse": ["users"]}
+        )
+        self.assertEqual(self.channel.send.call_args_list[1].kwargs["allowed_mentions"].to_dict(), {"parse": []})
         self.assertEqual(self.settings["leaderboard_message_id"], 999)
         self.assertEqual(self.settings["birthdays"]["10"]["last_announced"], TODAY.isoformat())
 
@@ -68,19 +72,18 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         await self.bot.update_leaderboard(self.guild)
         self.channel.get_partial_message.assert_called_with(777)
         partial.edit.assert_awaited_once()
+        self.assertEqual(partial.edit.await_args.kwargs["allowed_mentions"].to_dict(), {"parse": []})
         self.channel.send.assert_not_called()
 
-    async def test_leaderboard_uses_usernames_instead_of_server_nicknames(self):
+    async def test_leaderboard_mentions_uncached_members_without_notifying_them(self):
         self.settings["leaderboard_channel_id"] = 5
-        member = MagicMock(display_name="Server Nickname")
-        member.name = "username"
-        self.guild.get_member.return_value = member
 
         await self.bot.update_leaderboard(self.guild)
 
         content = self.channel.send.await_args.args[0]
-        self.assertIn("username", content)
-        self.assertNotIn("Server Nickname", content)
+        self.assertIn("`1.`<@20>\n`Lv 35 |", content)
+        self.assertIn("`2.`<@10>\n`Lv 26 |", content)
+        self.assertEqual(self.channel.send.await_args.kwargs["allowed_mentions"].to_dict(), {"parse": []})
 
     async def test_deleted_leaderboard_message_is_reposted(self):
         self.settings["leaderboard_channel_id"] = 5
@@ -91,7 +94,18 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
 
         await self.bot.update_leaderboard(self.guild)
         self.channel.send.assert_awaited_once()
+        self.assertEqual(self.channel.send.await_args.kwargs["allowed_mentions"].to_dict(), {"parse": []})
         self.assertEqual(self.settings["leaderboard_message_id"], 999)
+
+    async def test_ping_command_replies(self):
+        command = self.bot.tree.get_command("ping")
+        self.assertIsNotNone(command)
+        interaction = MagicMock()
+        interaction.response.send_message = AsyncMock()
+
+        await command.callback(interaction)
+
+        interaction.response.send_message.assert_awaited_once_with("Pong!", ephemeral=True)
 
     async def test_reacts_only_on_birthday(self):
         self.settings["reaction_emoji"] = "🆙"

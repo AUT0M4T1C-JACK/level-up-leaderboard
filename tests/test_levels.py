@@ -36,36 +36,33 @@ class LeaderboardTests(unittest.TestCase):
     def test_ranked_by_level_then_oldest(self):
         board = render_leaderboard(
             [
-                ("young", 20, date(2006, 1, 1)),
-                ("old", 40, date(1986, 1, 1)),
-                ("twin-b", 30, date(1996, 5, 2)),
-                ("twin-a", 30, date(1996, 3, 1)),
+                (10, "young", 20, date(2006, 1, 1)),
+                (20, "old", 40, date(1986, 1, 1)),
+                (30, "twin-b", 30, date(1996, 5, 2)),
+                (40, "twin-a", 30, date(1996, 3, 1)),
             ]
         )
-        lines = board.splitlines()
-        self.assertTrue(board.startswith("```") and board.endswith("```"))
-        ranked = [line for line in lines if "Lv" in line]
-        self.assertEqual([line.split()[1] for line in ranked], ["old", "twin-a", "twin-b", "young"])
-        self.assertTrue(ranked[0].endswith("|" + "#" * 40))
-        self.assertTrue(ranked[3].endswith("|" + "#" * 20))
+        self.assertEqual(
+            board,
+            "```\nLEVEL UP LEADERBOARD\n====================\n```\n"
+            "`1.`<@20>\n`Lv 40 |" + "#" * 40 + "`\n"
+            "`2.`<@40>\n`Lv 30 |" + "#" * 30 + "`\n"
+            "`3.`<@30>\n`Lv 30 |" + "#" * 30 + "`\n"
+            "`4.`<@10>\n`Lv 20 |" + "#" * 20 + "`",
+        )
 
     def test_bar_has_one_hashtag_per_level(self):
-        board = render_leaderboard([("user", 22, date(2004, 1, 1))])
+        board = render_leaderboard([(42, "user", 22, date(2004, 1, 1))])
         ranked = [line for line in board.splitlines() if "Lv" in line]
-        self.assertTrue(ranked[0].endswith("|" + "#" * 22))
+        self.assertEqual(ranked[0], "`Lv 22 |" + "#" * 22 + "`")
 
     def test_empty_board(self):
         self.assertIn("No one has registered yet", render_leaderboard([]))
 
-    def test_names_are_sanitised_and_truncated(self):
-        board = render_leaderboard([("```a very long name indeed", 5, date(2021, 1, 1))])
-        self.assertEqual(board.count("```"), 2)
-        self.assertIn("'''a very long ~", board)
-
     def test_long_boards_fit_in_a_discord_message(self):
-        board = render_leaderboard([(f"user{i}", i % 90, date(1930 + i % 90, 1, 1)) for i in range(200)])
+        board = render_leaderboard([(i, f"user{i}", i % 90, date(1930 + i % 90, 1, 1)) for i in range(200)])
         self.assertLessEqual(len(board), MAX_LEADERBOARD_CHARS)
-        self.assertIn("more", board.splitlines()[-2])
+        self.assertIn("more", board.splitlines()[-1])
 
 
 class StorageTests(unittest.TestCase):
