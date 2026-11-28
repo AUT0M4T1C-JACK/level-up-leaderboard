@@ -104,7 +104,7 @@ class LevelUpBot(discord.Client):
             # Keep names fresh when we can see the member, otherwise use the name saved at registration.
             member = guild.get_member(int(user_id))
             if member is not None:
-                birthday["name"] = member.display_name
+                birthday["name"] = member.name
             entries.append(
                 (
                     birthday["name"],
@@ -171,7 +171,7 @@ class BirthdayCommands(app_commands.Group, name="birthday", description="Registe
             "day": day,
             "month": month_number,
             "year": year,
-            "name": interaction.user.display_name,
+            "name": interaction.user.name,
             # Registering on the day itself shouldn't trigger a surprise ping; reactions still happen.
             "last_announced": today.isoformat() if is_birthday(month_number, day, today) else None,
         }

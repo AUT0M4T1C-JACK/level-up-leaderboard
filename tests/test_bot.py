@@ -70,6 +70,18 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         partial.edit.assert_awaited_once()
         self.channel.send.assert_not_called()
 
+    async def test_leaderboard_uses_usernames_instead_of_server_nicknames(self):
+        self.settings["leaderboard_channel_id"] = 5
+        member = MagicMock(display_name="Server Nickname")
+        member.name = "username"
+        self.guild.get_member.return_value = member
+
+        await self.bot.update_leaderboard(self.guild)
+
+        content = self.channel.send.await_args.args[0]
+        self.assertIn("username", content)
+        self.assertNotIn("Server Nickname", content)
+
     async def test_deleted_leaderboard_message_is_reposted(self):
         self.settings["leaderboard_channel_id"] = 5
         self.settings["leaderboard_message_id"] = 777
@@ -99,6 +111,7 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         commands = BirthdayCommands()
         interaction = MagicMock(client=self.bot, guild_id=1, guild=self.guild)
         interaction.user.id = 30
+        interaction.user.name = "username"
         interaction.user.display_name = "New Birthday"
         interaction.response.send_message = AsyncMock()
         for month_number, month_name in enumerate(MONTHS, 1):
@@ -109,7 +122,7 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(birthday["month"], month_number)
                     self.assertEqual(birthday["day"], 10)
                     self.assertEqual(birthday["year"], 2000)
-                    self.assertEqual(birthday["name"], "New Birthday")
+                    self.assertEqual(birthday["name"], "username")
                     self.assertIsNone(birthday["last_announced"])
                     self.assertEqual(Storage(self.bot.storage.path).guild(1)["birthdays"]["30"], birthday)
                     self.assertIn(f"{month_name} 10.", interaction.response.send_message.call_args.args[0])
@@ -147,6 +160,7 @@ class BotTests(unittest.IsolatedAsyncioTestCase):
         commands = BirthdayCommands()
         interaction = MagicMock(client=self.bot, guild_id=1, guild=self.guild)
         interaction.user.id = 30
+        interaction.user.name = "username"
         interaction.user.display_name = "New Birthday"
         interaction.response.send_message = AsyncMock()
         for day, month, year, announced in (
