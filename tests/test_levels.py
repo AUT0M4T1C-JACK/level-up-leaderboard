@@ -44,7 +44,7 @@ class LeaderboardTests(unittest.TestCase):
         )
         self.assertEqual(
             board,
-            "```\nLEVEL UP LEADERBOARD\n====================\n```\n"
+            "```\nLEVEL UP LEADERBOARD\n====================```"
             "`1.`<@20>\n`Lv 40 |" + "#" * 40 + "`\n"
             "`2.`<@40>\n`Lv 30 |" + "#" * 30 + "`\n"
             "`3.`<@30>\n`Lv 30 |" + "#" * 30 + "`\n"

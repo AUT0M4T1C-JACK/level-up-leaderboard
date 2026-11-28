@@ -41,17 +41,16 @@ def render_leaderboard(entries: list[tuple[int, str, int, date]]) -> str:
 
     # Highest level first; ties go to whoever levelled up earliest (the older birthday).
     ranked = sorted(entries, key=lambda entry: (-entry[2], entry[3], entry[1].lower()))
-    lines = [f"```\n{title}\n{'=' * len(title)}\n```"]
-    used = len(lines[0])
+    content = f"```\n{title}\n{'=' * len(title)}```"
     for index, (user_id, _, level, _) in enumerate(ranked):
         bar = "#" * max(level, 0)
         line = f"`{index + 1}.`<@{user_id}>\n`Lv {level} |{bar}`"
+        separator = "" if index == 0 else "\n"
         remaining = len(ranked) - index - 1
         overflow_size = len(f"\n... and {remaining} more") if remaining else 0
-        if used + 1 + len(line) + overflow_size > MAX_LEADERBOARD_CHARS:
-            lines.append(f"... and {len(ranked) - index} more")
+        if len(content) + len(separator) + len(line) + overflow_size > MAX_LEADERBOARD_CHARS:
+            content += f"\n... and {len(ranked) - index} more"
             break
-        lines.append(line)
-        used += 1 + len(line)
+        content += separator + line
 
-    return "\n".join(lines)
+    return content
