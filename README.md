@@ -15,9 +15,7 @@ Birthdays are "level ups": your level is your age, and the bot keeps everyone ra
   ````text
   ```
   LEVEL UP LEADERBOARD
-  ====================
-  ```
-  `1.`@Sam
+  ====================````1.`@Sam
   `Lv 31 |###############################`
   `2.`@Jack
   `Lv 29 |#############################`
@@ -45,6 +43,8 @@ Birthdays are "level ups": your level is your age, and the bot keeps everyone ra
    Exported environment variables take precedence over `.env` values. Keep your `.env` file private; it is git-ignored.
    Birthdays and settings are saved to `data.json`. Set `DATA_FILE` to store them somewhere else.
 4. In your server, run `/levelup leaderboard-channel` to post the leaderboard. Then have everyone run `/birthday set`.
+
+The bot syncs slash commands on startup. If `/ping` is missing after an update, deploy the latest code and restart the bot; global commands can take time to appear. Make sure the bot was invited with the `applications.commands` scope.
 
 ## Tests
 ```sh
